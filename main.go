@@ -4,39 +4,34 @@ import (
 	"flag"
 	"fmt"
 	"os"
-
-	tea "github.com/charmbracelet/bubbletea"
+	"os/exec"
+	"strings"
 )
 
-type model struct {
-	name string
-	args []string
-}
-
-func (m model) Init() tea.Cmd { return nil }
-
-func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch msg.(type) {
-	case tea.KeyMsg:
-		return m, tea.Quit
-	}
-	return m, nil
-}
-
-func (m model) View() string {
-	return fmt.Sprintf(
-		"Hello %s\nArgs: %v\nPress any key to exit.",
-		m.name,
-		m.args)
-}
-
 func main() {
-	name := flag.String("name", "World", "name to greet")
+	cmd := flag.String("cmd", "", "command name to execute")
 	flag.Parse()
 
-	p := tea.NewProgram(model{name: *name, args: flag.Args()})
-	if _, err := p.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(1)
+	switch *cmd {
+	case "gitStatus":
+		gitStatus()
+	}
+}
+
+func gitStatus() {
+	cmd := exec.Command("git", "status", "-s")
+
+	out, err := cmd.Output()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "something went wrong", err)
+	}
+
+	// var modified []string
+	// var deleted []string
+	// var newFiles []string
+
+	for line := range strings.Lines(string(out)) {
+		// do stuff with each line.
+		fmt.Printf("range line: %s", line)
 	}
 }
